@@ -1,6 +1,17 @@
 <?php
 // /api/plans.php
 header('Content-Type: application/json');
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Only authenticated users may create, update or delete plans
+if ($_SERVER['REQUEST_METHOD'] !== 'GET' && (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true)) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Not authenticated']);
+    exit;
+}
 $dbPath = __DIR__ . '/../db/routers.db';
 
 try {
